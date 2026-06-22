@@ -1,0 +1,343 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Condensed:wght@400;500&display=swap");
+
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #282828;
+  background: #ffffff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --blue: #e4f0ff;
+  --salmon: #f9dddd;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  min-width: 940px;
+  min-height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+
+body {
+  overflow-x: auto;
+  background: #ffffff;
+}
+
+#root {
+  width: 100%;
+  min-width: 940px;
+  min-height: 100vh;
+}
+
+.page,
+.page * {
+  cursor: pointer !important;
+}
+
+button {
+  font: inherit;
+}
+
+.page {
+  width: 900px;
+  min-width: 900px;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 58px 0 30px;
+}
+
+.board {
+  width: 900px;
+  min-width: 900px;
+  max-width: 900px;
+  height: 570px;
+  min-height: 570px;
+  max-height: 570px;
+  overflow: hidden;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.14),
+    0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.board__header {
+  width: 900px;
+  min-width: 900px;
+  max-width: 900px;
+  height: 112px;
+  min-height: 112px;
+  max-height: 112px;
+  background: var(--blue);
+  border-bottom: 1px solid #d8dfe7;
+}
+
+.board__body {
+  display: flex;
+  width: 900px;
+  min-width: 900px;
+  max-width: 900px;
+  height: 430px;
+  min-height: 430px;
+  max-height: 430px;
+  padding-top: 27px;
+  background: var(--salmon);
+  transition: background-color 180ms ease;
+}
+
+.board__header:hover + .board__body {
+  background: #ffffff;
+}
+
+.left-panel {
+  display: flex;
+  flex: 0 0 60px;
+  flex-direction: column;
+  width: 60px;
+  min-width: 60px;
+  max-width: 60px;
+  height: 403px;
+  background: var(--salmon);
+  transition: background-color 180ms ease;
+}
+
+.board__header:hover + .board__body .left-panel {
+  background: #ffffff;
+}
+
+.tdy-label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 60px;
+  min-width: 60px;
+  max-width: 60px;
+  height: 63px;
+  min-height: 63px;
+  max-height: 63px;
+  padding: 0 7px 0 0;
+  margin: 0;
+  background: #ffffff;
+  color: #151515;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: right;
+  border: 0;
+  border-bottom: 2px solid #dedede;
+  box-shadow: none;
+}
+
+.axis-labels {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 60px;
+  min-width: 60px;
+  max-width: 60px;
+  margin: 0;
+  padding: 0;
+}
+
+.axis-label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 60px;
+  min-width: 60px;
+  max-width: 60px;
+  height: 43px;
+  min-height: 43px;
+  max-height: 43px;
+  padding: 0 7px 0 0;
+  margin: 0;
+  color: #4a4a4a;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+  text-align: right;
+  border: 0;
+  box-shadow: none;
+}
+
+.axis-label--money {
+  font-family: "Roboto Condensed", Arial, Helvetica, sans-serif;
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: -0.6px;
+}
+
+.axis-label--white {
+  background: #ffffff;
+}
+
+.axis-label--pink {
+  background: var(--salmon);
+  transition: background-color 180ms ease;
+}
+
+.board__header:hover + .board__body .axis-label--pink {
+  background: #ffffff;
+}
+
+.axis-label--dash {
+  height: 52px;
+  min-height: 52px;
+  max-height: 52px;
+  color: #747474;
+  font-size: 25px;
+}
+
+.chart-section {
+  position: relative;
+  flex: 0 0 840px;
+  width: 840px;
+  min-width: 840px;
+  max-width: 840px;
+  height: 403px;
+  min-height: 403px;
+  max-height: 403px;
+  padding-left: 38px;
+  padding-right: 76px;
+}
+
+.chart-wrap {
+  position: relative;
+  width: 726px;
+  min-width: 726px;
+  max-width: 726px;
+  height: 320px;
+  min-height: 320px;
+  max-height: 320px;
+}
+
+.chart-wrap .highcharts-container,
+.chart-wrap .highcharts-root {
+  width: 726px !important;
+  min-width: 726px !important;
+  max-width: 726px !important;
+  height: 320px !important;
+  min-height: 320px !important;
+  max-height: 320px !important;
+  overflow: visible !important;
+  cursor: pointer !important;
+}
+
+.chart-wrap .highcharts-background,
+.chart-wrap .highcharts-plot-background,
+.chart-wrap .highcharts-tracker,
+.chart-wrap .highcharts-point,
+.chart-wrap .highcharts-markers,
+.chart-wrap .highcharts-graph,
+.chart-wrap .highcharts-area,
+.chart-wrap .highcharts-column-series,
+.chart-wrap .highcharts-halo,
+.chart-wrap svg,
+.chart-wrap svg path,
+.chart-wrap svg rect {
+  cursor: pointer !important;
+}
+
+.chart-wrap .highcharts-plot-background {
+  transition: fill 180ms ease;
+}
+
+.board__header:hover + .board__body .chart-wrap .highcharts-plot-background {
+  fill: #ffffff !important;
+}
+
+.chart-wrap .highcharts-tooltip,
+.chart-wrap .highcharts-tooltip *,
+.custom-tooltip,
+.custom-tooltip * {
+  pointer-events: none !important;
+  cursor: pointer !important;
+}
+
+.edit-button {
+  position: absolute;
+  top: 0;
+  right: -7px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 64px;
+  min-width: 64px;
+  max-width: 64px;
+  height: 54px;
+  min-height: 54px;
+  max-height: 54px;
+  padding: 0;
+  color: #555555;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #d7d7d7;
+  border-radius: 11px;
+}
+
+.edit-button:hover {
+  background: #ffffff;
+}
+
+.edit-button svg {
+  width: 17px;
+  height: 17px;
+  min-width: 17px;
+  min-height: 17px;
+}
+
+.edit-button__arrow {
+  margin-top: 1px;
+  font-size: 8px;
+}
+
+.custom-tooltip {
+  min-width: 275px;
+  padding: 13px 16px 15px;
+  color: #333333;
+  background: #ffffff;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.custom-tooltip__date {
+  margin-bottom: 4px;
+  color: #404040;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.custom-tooltip__row {
+  display: flex;
+  align-items: center;
+  min-height: 25px;
+  line-height: 1.15;
+}
+
+.custom-tooltip__dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  margin-right: 8px;
+  border-radius: 50%;
+}
+
+.custom-tooltip__label {
+  color: #383838;
+  font-size: 20px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.custom-tooltip__label strong {
+  color: #222222;
+  font-weight: 700;
+}

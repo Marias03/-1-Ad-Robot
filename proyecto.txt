@@ -1,0 +1,490 @@
+===== PACKAGE.JSON =====
+{
+  "name": "clickready-chart",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "highcharts": "^11.4.8",
+    "highcharts-react-official": "^3.2.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
+  }
+}
+
+===== APP.TSX =====
+import MultiSeriesChart from "./MultiSeriesChart";
+import { sampleSeries } from "./data/sampleData";
+import "./index.css";
+
+export default function App() {
+  return (
+    <div>
+      <div className="board">
+        <div className="board__header" />
+        <div className="board__body">
+          <div className="board__toolbar">
+            <button className="tdy-btn" type="button">
+              Tdy
+              <svg
+                className="cursor"
+                width="20"
+                height="22"
+                viewBox="0 0 20 22"
+                aria-hidden
+              >
+                <path
+                  d="M5 1.5 L5 13 L8 10 L10.5 15.5 L12.5 14.5 L10 9 L14 9 Z"
+                  fill="#fff"
+                  stroke="#222"
+                  strokeWidth="1.2"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+            <button className="tag-btn" type="button" aria-label="Edit">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#555"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+              <span style={{ fontSize: 10, color: "#777" }}>▾</span>
+            </button>
+          </div>
+
+          <div className="chart-row">
+            <div className="axis-labels">
+              <span>0%</span>
+              <span>$0</span>
+              <span>$0</span>
+              <span>0</span>
+              <span>0</span>
+              <span className="dash">—</span>
+            </div>
+            <div className="chart-wrap">
+              <MultiSeriesChart series={sampleSeries} height={460} />
+            </div>
+          </div>
+        </div>
+      </div>
+      <p className="caption">
+        Pasa el cursor por un punto para ver el tooltip · area = Cost · column =
+        CPA · spline = ROI confirmed · line = Conversions
+      </p>
+    </div>
+  );
+}
+
+===== MULTISERIESCHART.TSX =====
+import { useMemo } from 'react';
+import Highcharts from 'highcharts';
+import HighchartsReact from 'highcharts-react-official';
+import type { SeriesInput } from './types';
+import { buildOptions } from './chartConfig';
+
+interface Props {
+  series: SeriesInput[];
+  height?: number;
+}
+
+export default function MultiSeriesChart({ series, height = 460 }: Props) {
+  const options = useMemo<Highcharts.Options>(
+    () => ({ ...buildOptions(series), chart: { ...buildOptions(series).chart, height } }),
+    [series, height],
+  );
+
+  return <HighchartsReact highcharts={Highcharts} options={options} />;
+}
+
+===== CHARTCONFIG.TS =====
+import Highcharts from "highcharts";
+import type { SeriesInput, ValueFormat } from "./types";
+
+function toMs(date: string | number): number {
+  return typeof date === "number" ? date : new Date(date).getTime();
+}
+
+function axisLabelFormatter(format: ValueFormat) {
+  return function (this: Highcharts.AxisLabelsFormatterContextObject): string {
+    const v = this.value as number;
+    if (format === "currency") return `$${v}`;
+    if (format === "percent") return `${v}%`;
+    return `${v}`;
+  };
+}
+
+function splineGradient(color: string): Highcharts.GradientColorObject {
+  return {
+    linearGradient: { x1: 0, x2: 0, y1: 0, y2: 1 },
+    stops: [
+      [0, color],
+      [1, "#9CCC4A"],
+    ],
+  };
+}
+
+function areaFill(color: string): Highcharts.GradientColorObject {
+  return {
+    linearGradient: { x1: 0, x2: 0, y1: 0, y2: 1 },
+    stops: [
+      [0, Highcharts.color(color).setOpacity(0.85).get("rgba") as string],
+      [1, Highcharts.color(color).setOpacity(0.35).get("rgba") as string],
+    ],
+  };
+}
+
+export function buildOptions(series: SeriesInput[]): Highcharts.Options {
+  const meta = Object.fromEntries(
+    series.map((s) => [s.name, { color: s.color, decimals: s.decimals ?? 2 }]),
+  );
+
+  const yAxes: Highcharts.YAxisOptions[] = series.map((s) => {
+    const axis: Highcharts.YAxisOptions = {
+      title: { text: null },
+      opposite: false,
+      gridLineWidth: 0,
+      lineWidth: 0,
+      tickAmount: 2,
+      labels: { enabled: false },
+    };
+    if (s.type === "bar") {
+      const maxValue = Math.max(...s.data.map((d) => d.value));
+      axis.min = 0;
+      axis.max = maxValue * 35;
+    }
+    return axis;
+  });
+
+  const hcSeries: Highcharts.SeriesOptionsType[] = series.map((s, i) => {
+    const base = {
+      name: s.name,
+      yAxis: i,
+      data: s.data.map((d) => [toMs(d.date), d.value]),
+      states: { hover: { halo: { size: 12, opacity: 0.25 } } },
+    };
+
+    switch (s.type) {
+      case "area":
+        return {
+          ...base,
+          type: "area",
+          color: s.color,
+          lineWidth: 2,
+          fillColor: areaFill(s.color),
+          marker: { enabled: false },
+          zIndex: 0,
+        } as Highcharts.SeriesAreaOptions;
+      case "spline":
+        return {
+          ...base,
+          type: "spline",
+          color: splineGradient(s.color),
+          lineWidth: 5,
+          marker: { enabled: false, symbol: "circle", radius: 4 },
+          zIndex: 2,
+        } as Highcharts.SeriesSplineOptions;
+      case "line":
+        return {
+          ...base,
+          type: "line",
+          color: s.color,
+          lineWidth: 3,
+          marker: {
+            enabled: true,
+            symbol: "square",
+            radius: 5,
+            lineWidth: 0,
+            fillColor: s.color,
+          },
+          zIndex: 3,
+        } as Highcharts.SeriesLineOptions;
+      case "bar":
+        return {
+          ...base,
+          type: "column",
+          color: s.color,
+          borderWidth: 0,
+          borderRadius: 6,
+          pointWidth: 34,
+          marker: { enabled: false },
+          zIndex: 1,
+        } as Highcharts.SeriesColumnOptions;
+    }
+  });
+
+  return {
+    chart: {
+      backgroundColor: "transparent",
+      plotBackgroundColor: "#F7DCDC",
+      plotBorderColor: "#E6C9C9",
+      plotBorderWidth: 1,
+      spacing: [16, 16, 12, 8],
+      style: { fontFamily: "Inter, system-ui, -apple-system, sans-serif" },
+      animation: { duration: 700 },
+    },
+    title: { text: undefined },
+    credits: { enabled: false },
+    legend: { enabled: false },
+    xAxis: {
+      type: "datetime",
+      lineColor: "#E6C9C9",
+      tickColor: "#E6C9C9",
+      labels: {
+        format: "{value:%d.%m}",
+        style: { color: "#6b6b6b", fontSize: "12px" },
+      },
+    },
+    yAxis: yAxes,
+    series: hcSeries,
+    plotOptions: {
+      series: {
+        animation: { duration: 700 },
+        states: { hover: { lineWidthPlus: 0 } },
+      },
+    },
+    tooltip: {
+      shared: true,
+      useHTML: true,
+      backgroundColor: "#ffffff",
+      borderWidth: 0,
+      borderRadius: 14,
+      shadow: true,
+      padding: 0,
+      style: { fontSize: "15px", color: "#222" },
+      formatter: function (
+        this: Highcharts.TooltipFormatterContextObject,
+      ): string {
+        const header = Highcharts.dateFormat("%d.%m.%Y", this.x as number);
+        const rows = (this.points ?? [])
+          .map((p) => {
+            const m = meta[p.series.name];
+            const val = (p.y as number).toFixed(m.decimals);
+            return `<div style="display:flex;align-items:center;gap:9px;margin-top:7px;"><span style="width:13px;height:13px;border-radius:50%;background:${m.color};display:inline-block;flex:none;"></span><span style="color:#3a3a3a;font-size:16px;">${p.series.name}: <b style="color:#111;">${val}</b></span></div>`;
+          })
+          .join("");
+        return `<div style="padding:13px 17px 15px;font-family:Inter,system-ui,sans-serif;"><div style="color:#4a4a4a;font-size:15px;">${header}</div>${rows}</div>`;
+      },
+    },
+  };
+}
+
+===== SAMPLE DATA =====
+import type { SeriesInput } from "../types";
+
+const dates = [
+  "2026-06-10",
+  "2026-06-11",
+  "2026-06-12",
+  "2026-06-13",
+  "2026-06-14",
+];
+
+const points = (values: number[]) =>
+  values.map((value, i) => ({ date: dates[i], value }));
+
+export const sampleSeries: SeriesInput[] = [
+  {
+    name: "Cost",
+    type: "area",
+    color: "#EBD98B",
+    format: "currency",
+    decimals: 2,
+    data: points([2.04, 3.6, 4.2, 5.3, 6.1]),
+  },
+  {
+    name: "CPA",
+    type: "bar",
+    color: "#3F6BE8",
+    format: "currency",
+    decimals: 2,
+    data: points([0.68, 0.8, 1.05, 1.1, 1.22]),
+  },
+  {
+    name: "ROI confirmed",
+    type: "spline",
+    color: "#2E8B2E",
+    format: "percent",
+    decimals: 2,
+    data: points([610.78, 190, 95, 280, 470]),
+  },
+  {
+    name: "Conversions",
+    type: "line",
+    color: "#B026C9",
+    format: "number",
+    decimals: 0,
+    data: points([3, 20, 28, 41, 50]),
+  },
+];
+
+===== TYPES.TS =====
+export interface DataPoint {
+  date: string | number;
+  value: number;
+}
+
+export type SeriesType = 'area' | 'spline' | 'line' | 'bar';
+
+export type ValueFormat = 'currency' | 'percent' | 'number';
+
+export interface SeriesInput {
+  name: string;
+  type: SeriesType;
+  color: string;
+  format: ValueFormat;
+  decimals?: number;
+  data: DataPoint[];
+}
+
+===== INDEX.CSS =====
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+:root {
+  --pink-frame: #f3d3d3;
+  --lavender: #e9e5f6;
+  --ink: #2b2b2b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  color: var(--ink);
+  background: #ffffff;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+}
+
+.board {
+  width: 100%;
+  max-width: 1040px;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(120, 80, 90, 0.12);
+  background: #fff;
+}
+
+.board__header {
+  height: 56px;
+  background: var(--lavender);
+  border-bottom: 1px solid #dcd6ee;
+}
+
+.board__body {
+  position: relative;
+  background: var(--pink-frame);
+  padding: 18px 22px 26px;
+}
+
+.board__toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.tdy-btn {
+  font-weight: 700;
+  font-size: 22px;
+  color: #2b2b2b;
+  background: #fff;
+  border: 1px solid #e7d7d7;
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+  position: relative;
+  line-height: 1;
+}
+
+.tdy-btn .cursor {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+}
+
+.tag-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid #e7d7d7;
+  border-radius: 10px;
+  padding: 8px 12px;
+  cursor: pointer;
+  color: #555;
+}
+
+.chart-row {
+  display: flex;
+  align-items: stretch;
+}
+
+.axis-labels {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  padding: 0;
+  width: 72px;
+  min-width: 72px;
+  gap: 4px;
+  margin-right: 6px;
+}
+
+.axis-labels span {
+  background: #ffffff;
+  color: #555;
+  font-size: 17px;
+  text-align: center;
+  padding: 12px 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.axis-labels .dash {
+  color: #9a9a9a;
+}
+
+.caption {
+  max-width: 1040px;
+  margin: 18px auto 0;
+  color: #6b6b6b;
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.5;
+}
